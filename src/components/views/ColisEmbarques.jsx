@@ -5,7 +5,6 @@ const ColisEmbarques = ({ isOpen, onClose, voyageId }) => {
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState(null);
 
-    // Récupération des données depuis le Backend via VITE_API_URL
     useEffect(() => {
         if (isOpen && voyageId) {
             chargerDonneesManifeste();
@@ -32,7 +31,6 @@ const ColisEmbarques = ({ isOpen, onClose, voyageId }) => {
         }
     };
 
-    // Moteur d'impression mis à jour textuellement selon vos exigences
     const lancerImpressionManifeste = () => {
         if (!donneesManifeste || !donneesManifeste.pieces || donneesManifeste.pieces.length === 0) {
             alert("Le manifeste ne contient aucun colis pour ce voyage.");
@@ -41,15 +39,13 @@ const ColisEmbarques = ({ isOpen, onClose, voyageId }) => {
 
         const { manifeste_details, pieces } = donneesManifeste;
 
-        // Construction du document HTML5 complet pour la mise en page A4 Paysage
-        let htmlContent = `
+        const htmlContent = `
         <!DOCTYPE html>
         <html lang="fr">
         <head>
             <meta charset="UTF-8">
             <title>Manifeste de Chargement - ${manifeste_details.bus.plaque}</title>
             <style>
-                /* Force le navigateur à configurer l'impression en A4 Paysage */
                 @page { 
                     size: A4 landscape; 
                     margin: 10mm 15mm 10mm 15mm; 
@@ -65,7 +61,6 @@ const ColisEmbarques = ({ isOpen, onClose, voyageId }) => {
                     background-color: #ffffff;
                 }
                 
-                /* Structure globale de l'entête */
                 .header-table { 
                     width: 100%; 
                     border-collapse: collapse; 
@@ -135,7 +130,6 @@ const ColisEmbarques = ({ isOpen, onClose, voyageId }) => {
                     font-weight: bold;
                 }
 
-                /* Cartes d'informations logistiques */
                 .meta-grid { 
                     display: flex; 
                     gap: 12px; 
@@ -164,7 +158,6 @@ const ColisEmbarques = ({ isOpen, onClose, voyageId }) => {
                 .meta-label { color: #64748b; font-weight: 500; }
                 .meta-value { font-weight: 600; color: #0f172a; }
 
-                /* Tableau principal des pièces */
                 table.data-table { 
                     width: 100%; 
                     border-collapse: collapse; 
@@ -194,7 +187,6 @@ const ColisEmbarques = ({ isOpen, onClose, voyageId }) => {
                 .font-mono { font-family: monospace; font-size: 10.5px; font-weight: bold; }
                 .poids-highlight { background: #e2e8f0; font-weight: bold; padding: 2px 5px; border-radius: 4px; border: 1px solid #cbd5e1; color: #1e293b; }
 
-                /* Espaces de validation et signatures */
                 .signature-section { 
                     display: flex; 
                     justify-content: space-between; 
@@ -270,7 +262,6 @@ const ColisEmbarques = ({ isOpen, onClose, voyageId }) => {
                         <th style="width: 16%;">Nature Contenu</th>
                         <th style="width: 7%;">Poids</th>
                         <th style="width: 12%;">Code Principal</th>
-                        
                     </tr>
                 </thead>
                 <tbody>
@@ -309,14 +300,17 @@ const ColisEmbarques = ({ isOpen, onClose, voyageId }) => {
         `;
 
         const fenetreImpression = window.open('', '_blank');
-        fenetreImpression.document.write(htmlContent);
-        fenetreImpression.document.close();
-        fenetreImpression.focus();
-        
-        setTimeout(() => {
-            fenetreImpression.print();
-            fenetreImpression.close();
-        }, 500);
+        if (fenetreImpression) {
+            fenetreImpression.document.write(htmlContent);
+            fenetreImpression.document.close();
+            
+            // On attend que les ressources (images, CSS) soient chargées avant d'exécuter
+            fenetreImpression.onload = () => {
+                fenetreImpression.focus();
+                fenetreImpression.print();
+                fenetreImpression.close();
+            };
+        }
     };
 
     if (!isOpen) return null;
@@ -347,16 +341,14 @@ const ColisEmbarques = ({ isOpen, onClose, voyageId }) => {
                                         <th style={styles.th}>SUB-CODE</th>
                                         <th style={styles.th}>NATURE</th>
                                         <th style={styles.th}>POIDS</th>
-                                        {/* <th style={styles.th}>DESTINATAIRE</th> */}
                                     </tr>
                                 </thead>
                                 <tbody>
                                     {donneesManifeste.pieces.map((p, index) => (
                                         <tr key={index} style={styles.tr}>
-                                            <td style={styles.td}><code className="font-mono">{p.sub_tracking_code}</code></td>
+                                            <td style={styles.td}><code style={{ fontFamily: 'monospace', fontWeight: 'bold' }}>{p.sub_tracking_code}</code></td>
                                             <td style={styles.td}>{p.nature_piece}</td>
                                             <td style={styles.td}><strong>{p.poids_kg} Kg</strong></td>
-                                            {/* <td style={styles.td}>{p.colis_parent.destinataire}</td> */}
                                         </tr>
                                     ))}
                                 </tbody>
@@ -380,7 +372,6 @@ const ColisEmbarques = ({ isOpen, onClose, voyageId }) => {
     );
 };
 
-// Styles du Modal de prévisualisation (Ajustés pour s'harmoniser subtilement avec le design épuré)
 const styles = {
     overlay: { position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(15, 23, 42, 0.6)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 9999, backdropFilter: 'blur(4px)' },
     modal: { width: '750px', maxWidth: '95%', backgroundColor: '#ffffff', border: '1px solid #cbd5e1', borderRadius: '8px', display: 'flex', flexDirection: 'column', boxShadow: '0 20px 25px -5px rgba(0,0,0,0.1)' },
