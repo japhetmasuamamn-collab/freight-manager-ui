@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import axios from 'axios';
 import { Lock, User } from 'lucide-react';
 // 1. Importation du logo depuis tes assets
-import logoCompany from '../../assets/logo.png'; 
+import logoCompany from '../../assets/Artlifesystem.jpeg'; 
 
 const Login = ({ onLoginSuccess }) => {
   const [form, setForm] = useState({ username: '', password: '' });
